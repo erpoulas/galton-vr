@@ -4,6 +4,8 @@ A 3D classroom with a Galton board on the teacher's desk, made to teach middle a
 
 **[Try it live](https://erpoulas.github.io/galton-vr/)**
 
+This started as an undergraduate research project in [Math in Virtual Reality](https://www.colorado.edu/math/vr-fall2025), part of the [Experimental Mathematics Lab](https://www.colorado.edu/math/experimental-mathematics-lab) in the Department of Mathematics at the University of Colorado Boulder.
+
 ![A classroom with a wooden Galton board, colorful balls in a bell shape, and the binomial equation in chalk on the blackboard](docs/screenshot.jpg)
 
 ## The idea
