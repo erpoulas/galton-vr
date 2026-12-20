@@ -29,7 +29,7 @@ export class BinLabels {
 function createBinNumber(layout, bin) {
   const size = Math.min(WIDEST_BIN_NUMBER, layout.pegSpacing * 0.7);
   const picture = createTextPicture(size, size);
-  writeText(picture.pen, bin, { color: COLORS.binNumber, y: 0.5, height: 0.9 });
+  writeText(picture.pen, bin, { color: COLORS.binNumber, y: 0.5, height: 0.8 });
   picture.mesh.position.set(
     layout.getBinCenterX(bin),
     layout.binHeight - size / 2 - 0.02,
@@ -50,8 +50,8 @@ class BinLabel {
     this.shownText = text;
 
     this.pen.clearRect(0, 0, this.pen.canvas.width, this.pen.canvas.height);
-    writeText(this.pen, actual, { color: COLORS.actualNumber, y: 0.3, height: 0.42 });
-    writeText(this.pen, expected, { color: COLORS.expectedNumber, y: 0.72, height: 0.42 });
+    writeText(this.pen, actual, { color: COLORS.actualNumber, y: 0.3, height: 0.36 });
+    writeText(this.pen, expected, { color: COLORS.expectedNumber, y: 0.72, height: 0.36 });
     this.mesh.material.map.needsUpdate = true;
   }
 }
@@ -74,7 +74,7 @@ function createTextPicture(width, height) {
 function writeText(pen, text, { color, y, height }) {
   const { canvas } = pen;
   pen.fillStyle = color;
-  pen.font = `${canvas.height * height}px "League Gothic", sans-serif`;
+  pen.font = `bold ${canvas.height * height}px "Atkinson Hyperlegible", sans-serif`;
   pen.textAlign = "center";
   pen.textBaseline = "middle";
   pen.fillText(text, canvas.width / 2, canvas.height * y, canvas.width * 0.94);

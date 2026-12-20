@@ -1,17 +1,18 @@
 @font-face {
-  font-family: "League Gothic";
-  src: url("/fonts/league-gothic.woff2") format("woff2");
+  font-family: "Besley";
+  font-weight: 800;
+  src: url("/fonts/besley-800.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Open Sauce Sans";
-  src: url("/fonts/open-sauce-sans-400.woff") format("woff");
+  font-family: "Atkinson Hyperlegible";
+  src: url("/fonts/atkinson-hyperlegible-400.woff2") format("woff2");
   font-display: swap;
 }
 @font-face {
-  font-family: "Open Sauce Sans";
+  font-family: "Atkinson Hyperlegible";
   font-weight: 700;
-  src: url("/fonts/open-sauce-sans-700.woff") format("woff");
+  src: url("/fonts/atkinson-hyperlegible-700.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -26,11 +27,11 @@
   --sticky-note: #f1e27f;
   --highlighter: #fff04d;
   --line: 1.5px solid var(--ink);
-  --heading-font: "League Gothic", "Arial Narrow", sans-serif;
+  --heading-font: "Besley", Georgia, serif;
   --math-font: "STIX Two Text", "Cambria Math", Cambria, Georgia, serif;
 
   color-scheme: light;
-  font-family: "Open Sauce Sans", sans-serif;
+  font-family: "Atkinson Hyperlegible", sans-serif;
   font-size: 100%;
   line-height: 1.45;
   color: var(--ink);
@@ -57,17 +58,17 @@ figure {
 h1,
 h2 {
   font-family: var(--heading-font);
-  font-weight: 400;
-  line-height: 1;
-  text-transform: uppercase;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
 h1 {
-  font-size: clamp(2.5rem, 10vw, 3.25rem);
+  font-size: clamp(2rem, 8.5vw, 2.5rem);
 }
 
 h2 {
-  font-size: 1.75rem;
+  font-size: 1.35rem;
 }
 
 /* ===== Page layout ===== */
@@ -429,9 +430,9 @@ button:disabled {
 }
 
 .slider output {
-  font-family: var(--heading-font);
-  font-size: 1.5rem;
-  line-height: 1;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .slider input {
@@ -531,19 +532,16 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .match {
-  display: flex;
+  min-height: 4.5rem; /* the charts below should not jump when the score appears */
   margin-top: 0.6rem;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 4rem;
 }
 
 .match strong {
   display: block;
   font-family: var(--heading-font);
-  font-size: 1.75rem;
-  font-weight: 400;
-  line-height: 1;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
 }
 
 .snapshots {
