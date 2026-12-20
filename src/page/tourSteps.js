@@ -1,10 +1,11 @@
 // What the guided tour says and does. Each step can have:
-//   settings   how to set up the board when the step starts
-//   speed      how fast the balls fall
-//   panel      the part of the page to show
-//   action     a button: its label and what it does
-//   getResult  a sentence about what just happened on the board
-import { DEFAULT_SETTINGS } from "../settings.js";
+//   settings      how to set up the board when the step starts
+//   speed         how fast the balls fall
+//   dropsAtStart  whether the balls drop as soon as the step starts
+//   panel         the part of the page to show
+//   action        a button: its label and what it does. The label can change with the board
+//   getResult     a sentence about what just happened on the board
+import { DEFAULT_SETTINGS, LIMITS } from "../settings.js";
 
 export const TOUR_STEPS = [
   {
@@ -14,7 +15,7 @@ export const TOUR_STEPS = [
       <p>Drop a ball and follow it down.</p>`,
     settings: { rowCount: 3, chanceOfRight: 0.5, ballCount: 50 },
     speed: 0.5,
-    action: { label: "Drop 1 ball", run: ({ experiment }) => dropBalls(experiment, 1) },
+    action: { getLabel: () => "Drop 1 ball", run: ({ experiment }) => dropBalls(experiment, 1) },
     getResult: ({ experiment }) => describeLastPath(experiment),
   },
   {
@@ -26,7 +27,7 @@ export const TOUR_STEPS = [
       <p>Drop 40 balls. Do the piles look like 1, 3, 3, 1?</p>`,
     settings: { rowCount: 3, chanceOfRight: 0.5, ballCount: 50 },
     speed: 2,
-    action: { label: "Drop 40 balls", run: ({ experiment }) => dropBalls(experiment, 40) },
+    action: { getLabel: () => "Drop 40 balls", run: ({ experiment }) => dropBalls(experiment, 40) },
   },
   {
     title: "Make a guess",
@@ -35,7 +36,7 @@ export const TOUR_STEPS = [
     settings: { rowCount: 10, chanceOfRight: 0.5, ballCount: 100 },
     speed: 2,
     selectedBin: 0,
-    action: { label: "Drop 100 balls", run: ({ experiment }) => dropBalls(experiment, 100) },
+    action: { getLabel: () => "Drop 100 balls", run: ({ experiment }) => dropBalls(experiment, 100) },
     getResult: ({ experiment, selectedBin }) => describeGuess(experiment, selectedBin),
   },
   {
@@ -60,11 +61,29 @@ export const TOUR_STEPS = [
     settings: DEFAULT_SETTINGS,
     speed: 4,
     panel: "compare",
-    action: { label: "Watch it grow", run: ({ experiment }) => experiment.startGrowing() },
+    action: { getLabel: () => "Watch it grow", run: ({ experiment }) => experiment.startGrowing() },
     getResult: ({ experiment }) =>
       experiment.snapshots.length === 4
         ? "Each ball is random, but a big group is easy to predict. That's called the law of large numbers."
         : "",
+  },
+  {
+    title: "Why a bell?",
+    text: `<p>Each peg is only left or right. But a ball's final spot adds up <b>all</b> of its
+      lefts and rights.</p>
+      <p>Adding up lots of small random things makes a bell curve. Add more rows and watch the
+      shape get smoother.</p>`,
+    settings: { rowCount: 3, chanceOfRight: 0.5, ballCount: 200 },
+    speed: 4,
+    dropsAtStart: true,
+    action: {
+      getLabel: ({ experiment }) => (hasMostRows(experiment) ? "Back to 3 rows" : "Add 3 rows"),
+      run: ({ experiment }) => addRows(experiment),
+    },
+    getResult: ({ experiment }) =>
+      hasMostRows(experiment)
+        ? "12 rows, and it looks like a bell. This idea is called the Central Limit Theorem."
+        : `${experiment.settings.rowCount} rows`,
   },
   {
     title: "Use an unfair coin",
@@ -72,7 +91,7 @@ export const TOUR_STEPS = [
       <p>Where do you think the biggest pile will be? Drop the balls to check.</p>`,
     settings: { rowCount: 10, chanceOfRight: 0.7, ballCount: 200 },
     speed: 4,
-    action: { label: "Drop 200 balls", run: ({ experiment }) => dropBalls(experiment, 200) },
+    action: { getLabel: () => "Drop 200 balls", run: ({ experiment }) => dropBalls(experiment, 200) },
     getResult: ({ experiment }) =>
       experiment.landedCount === 200
         ? `Bin ${getFullestBin(experiment.counts)} won. 70% of 10 rows is 7, so math expects bin 7.`
@@ -93,6 +112,21 @@ export const TOUR_STEPS = [
 function dropBalls(experiment, ballCount) {
   if (experiment.availableCount < ballCount) experiment.restart();
   experiment.requestBalls(ballCount);
+}
+
+const ROWS_ADDED = 3;
+
+function hasMostRows(experiment) {
+  return experiment.settings.rowCount === LIMITS.rowCount.max;
+}
+
+/** Goes from 3 to 6, 9 and 12 rows, then back to 3, dropping every ball each time. */
+function addRows(experiment) {
+  const rowCount = hasMostRows(experiment)
+    ? LIMITS.rowCount.min
+    : experiment.settings.rowCount + ROWS_ADDED;
+  experiment.changeSettings({ rowCount });
+  experiment.requestBalls(experiment.settings.ballCount);
 }
 
 /** For example: "Right, left, right. That's 2 rights, so it landed in bin 2." */

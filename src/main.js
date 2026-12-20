@@ -19,7 +19,7 @@ const LONGEST_FRAME_SECONDS = 0.05; // after a pause, carry on instead of racing
 const BOARD_DISTANCE_IN_VR = 2.2; // metres in front of the person wearing the headset
 
 // The numbers on the board are drawn as pictures, so their font has to be ready first.
-await document.fonts.load('20px "League Gothic"').catch(() => {});
+await document.fonts.load('bold 20px "Atkinson Hyperlegible"').catch(() => {});
 
 const experiment = new Experiment(DEFAULT_SETTINGS);
 let selectedBin = 5;
@@ -135,9 +135,10 @@ function setSpeed(speed) {
   controls.showSpeed(speed);
 }
 
-function setUpTourStep({ settings, speed, selectedBin: bin }) {
+function setUpTourStep({ settings, speed, selectedBin: bin, dropsAtStart }) {
   if (settings) experiment.changeSettings(settings);
   if (speed) setSpeed(speed);
+  if (dropsAtStart) experiment.requestBalls(experiment.settings.ballCount);
   if (bin !== undefined) selectedBin = bin;
   showNewExperiment();
 }

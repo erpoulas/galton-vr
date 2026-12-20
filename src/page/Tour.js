@@ -29,8 +29,10 @@ export class Tour {
 
   /** Call this whenever something changes on the board. */
   update() {
-    const result = this.step?.getResult?.(this.getState()) ?? "";
-    if (this.result.textContent !== result) this.result.textContent = result;
+    if (!this.step) return;
+    const { getResult, action } = this.step;
+    setText(this.result, getResult?.(this.getState()) ?? "");
+    setText(this.actionButton, action?.getLabel(this.getState()) ?? "");
   }
 
   #goTo(stepIndex) {
@@ -45,7 +47,6 @@ export class Tour {
     document.querySelector("#tour-text").innerHTML = text;
     document.querySelector("#tour-progress").textContent = `${stepIndex + 1} of ${TOUR_STEPS.length}`;
     this.actionButton.hidden = !action;
-    this.actionButton.textContent = action?.label ?? "";
     this.backButton.disabled = stepIndex === 0;
     this.nextButton.textContent = stepIndex === TOUR_STEPS.length - 1 ? "Finish" : "Next";
 
@@ -86,4 +87,9 @@ export class Tour {
     this.#clearHighlight();
     this.startButton.focus({ preventScroll: true });
   }
+}
+
+/** Only touches the page when the text is new, so screen readers don't repeat themselves. */
+function setText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
 }
