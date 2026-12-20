@@ -28,6 +28,7 @@ await Promise.all(FONTS.map((font) => document.fonts.load(font))).catch(() => {}
 const experiment = new Experiment(DEFAULT_SETTINGS);
 let selectedBin = 5;
 let openPage = "compare";
+let hasChosenView = false;
 let visibleCurves = { showExpected: true, showActual: true };
 let shownSimulation = null;
 let shownLandedCount = null;
@@ -64,9 +65,7 @@ const touchInput = new TouchInput({
 enableVirtualReality({ stage, buttonContainer: document.querySelector("#vr"), touchInput });
 window.addEventListener("keydown", dropBallWithSpaceBar);
 
-stage.fitToContainer(() => cameraGuide.fitView());
-cameraGuide.walkIn(cameraGuide.isSmallScreen ? "board" : "room");
-viewButtons.showView(cameraGuide.viewName);
+stage.fitToContainer(() => (hasChosenView ? cameraGuide.fitView() : showFirstView()));
 experiment.requestBalls(BALLS_DROPPED_AT_START);
 stage.startDrawing((secondsPassed) => {
   experiment.advance(Math.min(secondsPassed, LONGEST_FRAME_SECONDS));
@@ -134,7 +133,15 @@ function watchBoard() {
   if (cameraGuide.isSmallScreen) lookAt("board");
 }
 
+/** A page inside a pop-up can start out tiny and grow, so this can run more than once. */
+function showFirstView() {
+  const viewName = cameraGuide.isSmallScreen ? "board" : "room";
+  cameraGuide.walkIn(viewName);
+  viewButtons.showView(viewName);
+}
+
 function lookAt(viewName) {
+  hasChosenView = true;
   cameraGuide.goTo(viewName);
   viewButtons.showView(viewName);
 }
