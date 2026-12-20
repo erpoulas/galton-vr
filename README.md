@@ -1,10 +1,10 @@
 # Galton Board
 
-An interactive 3D Galton board that teaches middle and high school students why random things make a bell curve. It runs in the browser, on phones and in VR.
+A 3D classroom with a Galton board on the teacher's desk, made to teach middle and high school students why random things make a bell curve. It runs in the browser, on phones and in VR.
 
 **[Try it live](https://erpoulas.github.io/galton-vr/)**
 
-![A wooden board with graph paper, colorful balls in a bell shape, and the binomial equation beside it](docs/screenshot.jpg)
+![A classroom with a wooden Galton board, colorful balls in a bell shape, and the binomial equation in chalk on the blackboard](docs/screenshot.jpg)
 
 ## The idea
 
@@ -23,15 +23,18 @@ P(k) = C(n, k) × p^k × (1 − p)^(n − k)
 
 ## What students can do
 
-- **Take the guided tour:** 9 short steps, from one ball on 3 rows to the full equation and the Central Limit Theorem
-- **Pour the balls:** use the buttons, or hold down the red lever
-- **Compare expected and actual:** a dotted line for what math expects, a solid line for what really happened, and a match score
-- **Watch it grow:** see 10, 50, 100 and 300 balls side by side (the law of large numbers)
-- **Read the equation with real numbers:** tap any bin to fill it in
-- **Change the variables:** rows of pegs, the chance of going right, and the number of balls
-- **Go further:** compare the expected and actual average and spread
+Everything happens inside the classroom, on a laptop, a phone or in VR:
 
-In VR, students can grab the lever with their hand, or point at a bin to choose it.
+- **Read the blackboard:** a guided tour in 9 short steps, from one ball on 3 rows to the full equation and the Central Limit Theorem
+- **Pull the red lever** to pour the balls
+- **Slide the beads on the abacus** to change the rows of pegs, the chance of going right, the number of balls and the speed. An unfair board tips to one side
+- **Tap a bin** to see its equation with real numbers
+- **Compare expected and actual:** a smooth blue curve for what math expects, a red line for what really happened, and a match score
+- **Watch it grow:** see 10, 50, 100 and 300 balls side by side (the law of large numbers)
+- **Use the eraser** to start over
+- **Look around:** drag to turn, and scroll or pinch to move closer
+
+Everything on the blackboard and the abacus also works with a keyboard and a screen reader.
 
 ## Built with
 
@@ -42,7 +45,7 @@ In VR, students can grab the lever with their hand, or point at a bin to choose 
 | [Vite](https://vite.dev) | Running and building the project |
 | GitHub Actions and Pages | Publishing every push to `main` |
 
-The notebook, dice and other art come from [The Mindful Planner](https://github.com/erpoulas/the_mindful_planner).
+The strawberry clock comes from [The Mindful Planner](https://github.com/erpoulas/the_mindful_planner).
 
 ## How real is it?
 
@@ -73,7 +76,10 @@ npm run build   # create the version that goes online
 | `src/pegBounce.js` | The coin flip at each peg |
 | `src/GaltonSimulation.js` | The physics |
 | `src/Experiment.js` | One run of the board: settings, balls and results |
-| `src/BoardInput.js` | Mouse, finger and VR presses on the board |
-| `src/drawing/` | Everything in 3D |
-| `src/page/` | The controls, equation, comparison and guided tour |
+| `src/classroom/` | The room and the things in it: the board, blackboard, abacus, eraser and camera |
+| `src/blackboard/` | Writing and drawing with chalk |
+| `src/lesson/` | What the blackboard says: the guided tour, the comparison and the math |
+| `src/drawing/` | The Galton board in 3D, the lights and shared shapes |
+| `src/TouchInput.js` | Using things with a mouse, a finger or a VR controller |
+| `src/page/` | The bar under the classroom and the keyboard controls |
 | `src/main.js` | Connects the parts |
