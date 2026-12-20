@@ -2,12 +2,36 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>galton-vr</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Drop balls through a 3D Galton board and watch randomness build a bell curve." />
+    <meta name="theme-color" content="#0b0d12" />
+    <title>Galton Board</title>
   </head>
   <body>
-    <div id="app"></div>
+    <header class="intro">
+      <h1>Galton Board</h1>
+      <p>Every peg is a coin flip: left or right. Together, the balls build a bell curve.</p>
+    </header>
+
+    <main id="stage" class="stage"></main>
+
+    <section class="controls" aria-label="Controls">
+      <p id="status" class="status">Loading…</p>
+      <div class="buttons">
+        <button type="button" data-drop-count="1">Drop 1</button>
+        <button type="button" data-drop-count="100" class="main-button">Drop 100</button>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <label class="speed">
+        Speed
+        <input id="speed" type="range" min="1" max="4" step="1" value="1" />
+        <output id="speed-text"></output>
+      </label>
+      <p class="legend">Expected bell curve</p>
+      <div id="vr" class="vr"></div>
+    </section>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
