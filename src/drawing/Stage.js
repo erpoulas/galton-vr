@@ -3,7 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { COLORS } from "./colors.js";
 
 const FIELD_OF_VIEW = 35;
-const EMPTY_SPACE_AROUND_BOARD = 1.06; // 6% breathing room
+const EMPTY_SPACE_AROUND_BOARD = 1.04; // 4% breathing room
 const MAX_TURN_ANGLE = Math.PI / 4;
 
 /** The "film set": the scene, the camera, the lights and the canvas they are drawn on. */
@@ -15,7 +15,7 @@ export class Stage {
     this.boardSize = boardBox.getSize(new THREE.Vector3());
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(COLORS.background);
+    this.scene.background = new THREE.Color(COLORS.paper);
     this.camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.05, 100);
     this.camera.position.copy(this.boardCenter).add(new THREE.Vector3(0, 0, 1));
 
@@ -45,7 +45,7 @@ export class Stage {
     renderer.setPixelRatio(Math.min(2, devicePixelRatio));
     renderer.shadowMap.enabled = true;
     renderer.domElement.setAttribute("role", "img");
-    renderer.domElement.setAttribute("aria-label", "Balls falling through a 3D Galton board");
+    renderer.domElement.setAttribute("aria-label", "A 3D Galton board: balls fall through pegs into bins");
     this.container.append(renderer.domElement);
     return renderer;
   }
@@ -60,18 +60,21 @@ export class Stage {
     controls.maxAzimuthAngle = MAX_TURN_ANGLE;
     controls.minPolarAngle = Math.PI / 2 - MAX_TURN_ANGLE;
     controls.maxPolarAngle = Math.PI / 2;
+    controls.enableZoom = false; // the mouse wheel and pinching should still work for the page
+    this.renderer.domElement.style.touchAction = "pan-y"; // swiping up and down scrolls the page
     return controls;
   }
 
   #addLights() {
-    const skyLight = new THREE.HemisphereLight(0xffffff, 0x334466, 1.6);
+    const skyLight = new THREE.HemisphereLight(0xffffff, 0xfff1d6, 2.1);
 
-    const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+    const sun = new THREE.DirectionalLight(0xffffff, 1.9);
     sun.position.copy(this.boardCenter).add(new THREE.Vector3(-2, 3, 5));
     sun.target.position.copy(this.boardCenter);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.normalBias = 0.01;
+    sun.shadow.intensity = 0.35; // soft pencil-grey shadows on the paper
     const halfHeight = this.boardSize.y * 0.6;
     Object.assign(sun.shadow.camera, {
       left: -halfHeight,
@@ -93,8 +96,6 @@ export class Stage {
     this.camera.updateProjectionMatrix();
 
     const distance = this.#getDistanceThatFitsBoard();
-    this.orbitControls.minDistance = distance * 0.3;
-    this.orbitControls.maxDistance = distance * 1.5;
 
     const directionToCamera = this.camera.position.clone().sub(this.boardCenter).normalize();
     this.camera.position.copy(this.boardCenter).addScaledVector(directionToCamera, distance);
