@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { BOARD_DEPTH } from "../boardLayout.js";
 import { COLORS } from "./colors.js";
 import { BASE_HEIGHT } from "./createBoardModel.js";
+import { clearPicture, createTextPicture, writeLine } from "./textPicture.js";
 
-const PIXELS_PER_METRE = 700;
 const WIDEST_LABEL = 0.3;
 const WIDEST_BIN_NUMBER = 0.17;
 const LABEL_Z = BOARD_DEPTH / 2 + 0.03;
@@ -29,7 +29,7 @@ export class BinLabels {
 function createBinNumber(layout, bin) {
   const size = Math.min(WIDEST_BIN_NUMBER, layout.pegSpacing * 0.7);
   const picture = createTextPicture(size, size);
-  writeText(picture.pen, bin, { color: COLORS.binNumber, y: 0.5, height: 0.8 });
+  writeLine(picture.pen, bin, { color: COLORS.binNumber, y: 0.5, height: 0.8 });
   picture.mesh.position.set(
     layout.getBinCenterX(bin),
     layout.binHeight - size / 2 - 0.02,
@@ -49,33 +49,8 @@ class BinLabel {
     if (text === this.shownText) return;
     this.shownText = text;
 
-    this.pen.clearRect(0, 0, this.pen.canvas.width, this.pen.canvas.height);
-    writeText(this.pen, actual, { color: COLORS.actualNumber, y: 0.3, height: 0.36 });
-    writeText(this.pen, expected, { color: COLORS.expectedNumber, y: 0.72, height: 0.36 });
-    this.mesh.material.map.needsUpdate = true;
+    clearPicture(this);
+    writeLine(this.pen, actual, { color: COLORS.actualNumber, y: 0.3, height: 0.36 });
+    writeLine(this.pen, expected, { color: COLORS.expectedNumber, y: 0.72, height: 0.36 });
   }
-}
-
-/** A see-through rectangle in the 3D scene, and the pen to write on it. */
-function createTextPicture(width, height) {
-  const canvas = document.createElement("canvas");
-  canvas.width = width * PIXELS_PER_METRE;
-  canvas.height = height * PIXELS_PER_METRE;
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, height),
-    new THREE.MeshBasicMaterial({ map: texture, transparent: true })
-  );
-  return { pen: canvas.getContext("2d"), mesh };
-}
-
-/** Writes in the middle of the picture. `y` and `height` are fractions of its height. */
-function writeText(pen, text, { color, y, height }) {
-  const { canvas } = pen;
-  pen.fillStyle = color;
-  pen.font = `bold ${canvas.height * height}px "Atkinson Hyperlegible", sans-serif`;
-  pen.textAlign = "center";
-  pen.textBaseline = "middle";
-  pen.fillText(text, canvas.width / 2, canvas.height * y, canvas.width * 0.94);
 }
