@@ -71,8 +71,10 @@ export const TOUR_STEPS = [
     title: "Why a bell?",
     text: `<p>Each peg is only left or right. But a ball's final spot adds up <b>all</b> of its
       lefts and rights.</p>
-      <p>Adding up lots of small random things makes a bell curve. Add more rows and watch the
-      shape get smoother.</p>`,
+      <p>Adding up lots of small random things makes a bell curve. That's the <b>Central Limit
+      Theorem</b>. Add rows and watch it happen.</p>
+      <p><b>More balls</b> makes the piles match the blue dots better. <b>More rows</b> changes the
+      blue dots themselves into a smoother bell.</p>`,
     settings: { rowCount: 3, chanceOfRight: 0.5, ballCount: 200 },
     speed: 4,
     dropsAtStart: true,
@@ -82,7 +84,7 @@ export const TOUR_STEPS = [
     },
     getResult: ({ experiment }) =>
       hasMostRows(experiment)
-        ? "12 rows, and it looks like a bell. This idea is called the Central Limit Theorem."
+        ? "12 rows, and now it looks like a bell."
         : `${experiment.settings.rowCount} rows`,
   },
   {
