@@ -23,7 +23,7 @@ P(k) = C(n, k) × p^k × (1 − p)^(n − k)
 
 ## What students can do
 
-- **Take the guided tour:** 8 short steps, from one ball on 3 rows to the full equation
+- **Take the guided tour:** 9 short steps, from one ball on 3 rows to the full equation and the Central Limit Theorem
 - **Pour the balls:** use the buttons, or hold down the red lever
 - **Compare expected and actual:** a dotted line for what math expects, a solid line for what really happened, and a match score
 - **Watch it grow:** see 10, 50, 100 and 300 balls side by side (the law of large numbers)
