@@ -2,7 +2,9 @@
 //   settings      how to set up the board when the step starts
 //   speed         how fast the balls fall
 //   dropsAtStart  whether the balls drop as soon as the step starts
-//   panel         the part of the page to show
+//   paragraphs    what it says, where *stars* make words stand out
+//   table         a small table under the text
+//   panel         the page to open on the right side of the blackboard
 //   action        a button: its label and what it does. The label can change with the board
 //   getResult     a sentence about what just happened on the board
 import { DEFAULT_SETTINGS, LIMITS } from "../settings.js";
@@ -10,9 +12,10 @@ import { DEFAULT_SETTINGS, LIMITS } from "../settings.js";
 export const TOUR_STEPS = [
   {
     title: "Start with one ball",
-    text: `<p>This board has 3 rows of pegs. At each peg, the ball goes left or right. It's pure
-      chance, like flipping a coin.</p>
-      <p>Drop a ball and follow it down.</p>`,
+    paragraphs: [
+      "This board has 3 rows of pegs. At each peg, the ball goes left or right. It's pure chance, like flipping a coin.",
+      "Drop a ball and follow it down.",
+    ],
     settings: { rowCount: 3, chanceOfRight: 0.5, ballCount: 50 },
     speed: 0.5,
     action: { getLabel: () => "Drop 1 ball", run: ({ experiment }) => dropBalls(experiment, 1) },
@@ -20,19 +23,25 @@ export const TOUR_STEPS = [
   },
   {
     title: "Count the paths",
-    text: `<p>To reach bin 0, a ball has to go left, left, left. That's the only way.</p>
-      <p>Bin 1 needs one right, and it can come first, second or third. That's 3 ways.</p>
-      <table><tr><th>Bin</th><td>0</td><td>1</td><td>2</td><td>3</td></tr>
-      <tr><th>Paths</th><td>1</td><td>3</td><td>3</td><td>1</td></tr></table>
-      <p>Drop 40 balls. Do the piles look like 1, 3, 3, 1?</p>`,
+    paragraphs: [
+      "To reach bin 0, a ball has to go left, left, left. That's the only way.",
+      "Bin 1 needs one right, and it can come first, second or third. That's 3 ways.",
+      "Drop 40 balls. Do the piles look like 1, 3, 3, 1?",
+    ],
+    table: [
+      ["Bin", "0", "1", "2", "3"],
+      ["Paths", "1", "3", "3", "1"],
+    ],
     settings: { rowCount: 3, chanceOfRight: 0.5, ballCount: 50 },
     speed: 2,
     action: { getLabel: () => "Drop 40 balls", run: ({ experiment }) => dropBalls(experiment, 40) },
   },
   {
     title: "Make a guess",
-    text: `<p>Now there are 10 rows and 11 bins, numbered 0 to 10.</p>
-      <p><b>Tap the bin</b> you think will get the most balls. Then drop 100 and see.</p>`,
+    paragraphs: [
+      "Now there are 10 rows and 11 bins, numbered 0 to 10.",
+      "*Tap the bin* you think will get the most balls. Then drop 100 and see.",
+    ],
     settings: { rowCount: 10, chanceOfRight: 0.5, ballCount: 100 },
     speed: 2,
     selectedBin: 0,
@@ -41,23 +50,29 @@ export const TOUR_STEPS = [
   },
   {
     title: "Why the middle wins",
-    text: `<p>There's 1 path to bin 0: go left all 10 times.</p>
-      <p>There are <b>252 paths</b> to bin 5. Any mix of 5 lefts and 5 rights gets you there.</p>
-      <p>Every path is equally likely. So the bin with the most paths gets the most balls.</p>`,
+    paragraphs: [
+      "There's 1 path to bin 0: go left all 10 times.",
+      "There are *252 paths* to bin 5. Any mix of 5 lefts and 5 rights gets you there.",
+      "Every path is equally likely. So the bin with the most paths gets the most balls.",
+    ],
     selectedBin: 5,
   },
   {
     title: "Write it as math",
-    text: `<p>This equation gives the chance of landing in any bin. In words:</p>
-      <p><b>number of paths &times; chance of one path</b></p>
-      <p>Tap different bins and watch the numbers change.</p>`,
+    paragraphs: [
+      "This equation gives the chance of landing in any bin. In words:",
+      "*number of paths × chance of one path*",
+      "Tap different bins and watch the numbers change.",
+    ],
     selectedBin: 5,
-    panel: "equation",
+    panel: "math",
   },
   {
     title: "More balls, clearer shape",
-    text: `<p>The blue dots show what math expects. The black line shows the real balls.</p>
-      <p>With only 10 balls, the match comes down to luck. Watch what happens as you add more.</p>`,
+    paragraphs: [
+      "The smooth blue curve shows what math expects. The red line shows the real piles.",
+      "With only 10 balls, the match comes down to luck. Watch what happens as you add more.",
+    ],
     settings: DEFAULT_SETTINGS,
     speed: 4,
     panel: "compare",
@@ -69,12 +84,11 @@ export const TOUR_STEPS = [
   },
   {
     title: "Why a bell?",
-    text: `<p>Each peg is only left or right. But a ball's final spot adds up <b>all</b> of its
-      lefts and rights.</p>
-      <p>Adding up lots of small random things makes a bell curve. That's the <b>Central Limit
-      Theorem</b>. Add rows and watch it happen.</p>
-      <p><b>More balls</b> makes the piles match the blue dots better. <b>More rows</b> changes the
-      blue dots themselves into a smoother bell.</p>`,
+    paragraphs: [
+      "Each peg is only left or right. But a ball's final spot adds up *all* of its lefts and rights.",
+      "Adding up lots of small random things makes a bell curve. That's the *Central Limit Theorem*. Add rows and watch it happen.",
+      "*More balls* make the piles match the blue curve better. *More rows* change the blue curve itself into a smoother bell.",
+    ],
     settings: { rowCount: 3, chanceOfRight: 0.5, ballCount: 200 },
     speed: 4,
     dropsAtStart: true,
@@ -89,8 +103,10 @@ export const TOUR_STEPS = [
   },
   {
     title: "Use an unfair coin",
-    text: `<p>Now every peg sends the ball right 70% of the time.</p>
-      <p>Where do you think the biggest pile will be? Drop the balls to check.</p>`,
+    paragraphs: [
+      "Now every peg sends the ball right 70% of the time.",
+      "Where do you think the biggest pile will be? Drop the balls to check.",
+    ],
     settings: { rowCount: 10, chanceOfRight: 0.7, ballCount: 200 },
     speed: 4,
     action: { getLabel: () => "Drop 200 balls", run: ({ experiment }) => dropBalls(experiment, 200) },
@@ -101,12 +117,12 @@ export const TOUR_STEPS = [
   },
   {
     title: "Your turn",
-    text: `<p>Change the rows, the chance and the number of balls. Before you drop them, guess what
-      the shape will look like.</p>
-      <p>You can also hold down the red lever to pour balls. How few do you need to see a bell?</p>`,
+    paragraphs: [
+      "Slide the beads on the abacus to change the rows, the chance and the number of balls. Before you drop them, guess what the shape will look like.",
+      "You can also hold down the red lever to pour balls. How few do you need to see a bell?",
+    ],
     settings: DEFAULT_SETTINGS,
     speed: 1,
-    panel: "variables",
   },
 ];
 
