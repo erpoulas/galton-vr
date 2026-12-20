@@ -4,33 +4,123 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Drop balls through a 3D Galton board and watch randomness build a bell curve." />
-    <meta name="theme-color" content="#0b0d12" />
+    <meta name="description" content="Drop balls through a 3D Galton board and find out why chance makes a bell curve." />
+    <meta name="theme-color" content="#fffcef" />
     <title>Galton Board</title>
   </head>
   <body>
-    <header class="intro">
-      <h1>Galton Board</h1>
-      <p>Every peg is a coin flip: left or right. Together, the balls build a bell curve.</p>
-    </header>
+    <div class="notebook">
+      <header class="intro">
+        <h1>Galton Board</h1>
+        <p>
+          At every peg, a ball goes left or right by chance. So why do the piles keep making the
+          same shape?
+        </p>
+        <button type="button" id="start-tour" class="tour-button">
+          <img src="/art/post-it.png" alt="" width="34" height="37" />
+          Show me how it works
+        </button>
+      </header>
+
+      <section id="tour" class="tour" aria-label="Guided tour" hidden>
+        <p id="tour-progress" class="tour-progress"></p>
+        <h2 id="tour-title" tabindex="-1"></h2>
+        <div id="tour-text"></div>
+        <div class="tour-controls">
+          <p id="tour-result" class="tour-result" aria-live="polite"></p>
+          <button type="button" id="tour-action" class="main-button"></button>
+          <div class="tour-navigation">
+            <button type="button" id="tour-back">Back</button>
+            <button type="button" id="tour-next">Next</button>
+            <button type="button" id="tour-close" class="text-button">Leave tour</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="actions" aria-label="Drop balls">
+        <p id="status" class="status">Loading…</p>
+        <div class="buttons">
+          <button type="button" data-drop-count="1">Drop 1</button>
+          <button type="button" data-drop-count="10">Drop 10</button>
+          <button type="button" data-drop-count="all" class="main-button">Drop all</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+        <small class="lever-hint">Or hold down the red lever to pour them.</small>
+      </section>
+
+      <section class="variables" id="variables">
+        <h2>Change the board</h2>
+        <label class="slider">
+          <span>Rows of pegs <var class="n">n</var></span>
+          <output id="row-count-text"></output>
+          <input id="row-count" type="range" step="1" />
+        </label>
+        <label class="slider slider-with-dice">
+          <span>Chance of going right <var class="p">p</var></span>
+          <output id="chance-text"></output>
+          <input id="chance" type="range" step="0.05" />
+        </label>
+        <label class="slider">
+          <span>Number of balls</span>
+          <output id="ball-count-text"></output>
+          <input id="ball-count" type="range" step="10" />
+        </label>
+        <label class="slider slider-with-clock">
+          <span>Speed</span>
+          <output id="speed-text"></output>
+          <input id="speed" type="range" min="0" max="4" step="1" value="2" />
+        </label>
+        <div id="vr" class="vr"></div>
+      </section>
+    </div>
 
     <main id="stage" class="stage"></main>
 
-    <section class="controls" aria-label="Controls">
-      <p id="status" class="status">Loading…</p>
-      <div class="buttons">
-        <button type="button" data-drop-count="1">Drop 1</button>
-        <button type="button" data-drop-count="100" class="main-button">Drop 100</button>
-        <button type="button" id="reset">Reset</button>
-      </div>
-      <label class="speed">
-        Speed
-        <input id="speed" type="range" min="1" max="4" step="1" value="1" />
-        <output id="speed-text"></output>
-      </label>
-      <p class="legend">Expected bell curve</p>
-      <div id="vr" class="vr"></div>
-    </section>
+    <div class="results">
+      <section class="compare" id="compare">
+        <h2>Expected vs. actual</h2>
+        <div class="curve-switches">
+          <label><input type="checkbox" id="show-expected" checked /><i class="dotted-line"></i>What math expects</label>
+          <label><input type="checkbox" id="show-actual" checked /><i class="solid-line"></i>What really happened</label>
+        </div>
+        <small>Under each bin, black is the real count and blue is the expected one.</small>
+        <div class="match">
+          <img src="/art/star-button.png" alt="" width="52" height="49" />
+          <p><strong id="match-score"></strong> <span id="match-note"></span></p>
+        </div>
+        <div id="snapshots" class="snapshots"></div>
+        <button type="button" id="grow">Watch it grow: 10, 50, 100, 300</button>
+      </section>
+
+      <section class="equation" id="equation">
+        <h2>The math</h2>
+        <div class="bin-picker">
+          <button type="button" id="previous-bin" aria-label="Bin to the left">&lsaquo;</button>
+          <p>Bin <output id="selected-bin"></output></p>
+          <button type="button" id="next-bin" aria-label="Bin to the right">&rsaquo;</button>
+          <small>or tap a bin on the board</small>
+        </div>
+        <div class="formula" id="formula"></div>
+        <p id="equation-words"></p>
+        <ul class="letters">
+          <li><var class="n">n</var> rows of pegs</li>
+          <li><var class="k">k</var> times the ball went right, which is also the bin number</li>
+          <li><var class="p">p</var> chance of going right at a peg</li>
+          <li><span class="math">C(<var class="n">n</var>, <var class="k">k</var>)</span> paths that lead to the bin</li>
+        </ul>
+        <details>
+          <summary>Extra: average and spread</summary>
+          <table>
+            <thead><tr><th></th><th>Expected</th><th>Actual</th></tr></thead>
+            <tbody>
+              <tr><th>Average bin <span class="math"><var class="n">n</var><var class="p">p</var></span></th><td id="expected-average"></td><td id="actual-average"></td></tr>
+              <tr><th>Spread <span class="math">&radic;(<var class="n">n</var><var class="p">p</var>(1&minus;<var class="p">p</var>))</span></th><td id="expected-spread"></td><td id="actual-spread"></td></tr>
+            </tbody>
+          </table>
+          <p>About two thirds of the balls land within one spread of the average.</p>
+        </details>
+      </section>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>

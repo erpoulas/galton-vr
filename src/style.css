@@ -1,59 +1,127 @@
-:root {
-  --background: #0b0d12;
-  --panel: #161b2b;
-  --text: #f4f1ea;
-  --quiet-text: #b4bccd;
-  --accent: #ffc857;
-  --curve: #ff8ab8;
+@font-face {
+  font-family: "League Gothic";
+  src: url("/fonts/league-gothic.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Open Sauce Sans";
+  src: url("/fonts/open-sauce-sans-400.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Open Sauce Sans";
+  font-weight: 700;
+  src: url("/fonts/open-sauce-sans-700.woff") format("woff");
+  font-display: swap;
+}
 
-  color-scheme: dark;
-  font-family: system-ui, sans-serif;
-  line-height: 1.4;
-  color: var(--text);
-  background: var(--background);
+:root {
+  --paper: #fffcef;
+  --shaded-paper: #f5efdc;
+  --ink: #343434;
+  --quiet-ink: #5f5e55;
+  --blue: #001ecb;
+  --red: #b3261e;
+  --green: #1f6b3a;
+  --sticky-note: #f1e27f;
+  --highlighter: #fff04d;
+  --line: 1.5px solid var(--ink);
+  --heading-font: "League Gothic", "Arial Narrow", sans-serif;
+  --math-font: "STIX Two Text", "Cambria Math", Cambria, Georgia, serif;
+
+  color-scheme: light;
+  font-family: "Open Sauce Sans", sans-serif;
+  font-size: 100%;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* Phones held upright: title, board, then controls within reach of a thumb. */
-body {
-  display: grid;
-  grid-template: "intro" auto "stage" minmax(0, 1fr) "controls" auto / minmax(0, 1fr);
-  height: 100vh;
-  height: 100dvh;
-  margin: 0;
-  overflow: hidden;
+[hidden] {
+  display: none !important;
 }
 
 h1,
-p {
+h2,
+p,
+ul,
+figure {
   margin: 0;
 }
 
+h1,
+h2 {
+  font-family: var(--heading-font);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 10vw, 3.25rem);
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+/* ===== Page layout ===== */
+
+/* Phones: one column. The board fills the screen and the drop buttons stay at the bottom. */
+body {
+  --actions-height: 6.25rem;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding-bottom: calc(var(--actions-height) + env(safe-area-inset-bottom));
+}
+
+.notebook,
+.results {
+  display: contents; /* lets the sections inside be put in any order */
+}
+
 .intro {
-  grid-area: intro;
-  padding: 0.75rem 1rem 0.5rem;
-  text-align: center;
+  order: 1;
+}
+.tour {
+  order: 2;
+}
+.stage {
+  order: 3;
+}
+.variables {
+  order: 4;
+}
+.compare {
+  order: 5;
+}
+.equation {
+  order: 6;
 }
 
-.intro h1 {
-  font-size: 1.4rem;
+.intro,
+.variables,
+.compare,
+.equation {
+  padding: 1rem 1.25rem;
 }
 
-.intro p {
-  max-width: 26rem;
-  margin: 0.15rem auto 0;
-  color: var(--quiet-text);
-  font-size: 0.9rem;
-  text-wrap: balance;
+.variables,
+.compare,
+.equation {
+  border-top: var(--line);
 }
 
 .stage {
-  grid-area: stage;
   position: relative;
-  overflow: hidden;
+  /* As tall as fits between the title and the drop buttons, so the bins are never hidden. */
+  height: clamp(22rem, calc(100dvh - var(--actions-height) - 11.25rem), 150vw);
   cursor: grab;
 }
 
@@ -62,97 +130,352 @@ p {
   inset: 0;
 }
 
-.controls {
-  grid-area: controls;
-  display: grid;
+.actions {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  padding: 0.5rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: var(--line);
+  background: var(--paper);
+}
+
+/* Tablets and phones held sideways: the board stays put on the left, the rest scrolls. */
+@media (min-width: 700px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 24rem);
+    align-items: start;
+    padding-bottom: 0;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    grid-area: 1 / 1 / span 12;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .intro,
+  .tour,
+  .actions,
+  .variables,
+  .compare,
+  .equation {
+    grid-column: 2;
+  }
+
+  .actions {
+    position: sticky;
+    inset: 0 auto auto;
+    order: 2;
+    border-top: 0;
+  }
+}
+
+/* Laptops: controls in a notebook, the board in the middle, results on the right. */
+@media (min-width: 1100px) {
+  body {
+    grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr) minmax(19rem, 23rem);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .notebook,
+  .results {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .notebook {
+    padding-left: 2.5rem; /* keeps the text clear of the notebook's rings */
+    background: url("/art/notebook-page.png") left top / 30rem auto repeat-y;
+    border-right: var(--line);
+  }
+
+  .results {
+    order: 4;
+    border-left: var(--line);
+  }
+
+  .stage {
+    position: relative;
+    grid-area: auto;
+    height: 100vh;
+  }
+
+  .actions {
+    position: static;
+    background: none;
+  }
+
+  .compare {
+    border-top: 0;
+  }
+}
+
+/* ===== Title and tour ===== */
+
+.intro {
+  padding-bottom: 0.5rem;
+}
+
+.intro p {
+  max-width: 26rem;
+  margin: 0.3rem 0 0.4rem;
+}
+
+.tour-button {
+  display: inline-flex;
+  align-items: center;
   gap: 0.6rem;
-  width: min(100%, 30rem);
-  margin-inline: auto;
-  padding: 0.6rem 1rem calc(0.9rem + env(safe-area-inset-bottom));
+  padding: 0 0.75rem 0 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
 }
 
-.status {
+.is-touring .intro {
+  display: none;
+}
+
+.tour {
+  position: relative;
+  margin: 1.5rem 1.25rem 0.75rem;
+  padding: 1.25rem 1.25rem 1rem;
+  background: var(--sticky-note);
+  box-shadow: 1px 3px 6px rgb(52 52 52 / 0.25);
+}
+
+/* The strip of tape that holds the note. */
+.tour::before {
+  content: "";
+  position: absolute;
+  top: -0.7rem;
+  left: calc(50% - 3rem);
+  width: 6rem;
+  height: 1.4rem;
+  background: rgb(205 205 195 / 0.75);
+  transform: rotate(-2deg);
+}
+
+.tour h2 {
+  outline: none;
+}
+
+.tour p {
+  margin-top: 0.5rem;
+}
+
+.tour-progress {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  font-size: 0.8rem;
+}
+
+.tour-result {
+  min-height: 1.45em;
+  font-weight: 700;
+}
+
+.tour table {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+}
+
+.tour :is(th, td) {
+  padding: 0.15rem 0.8rem;
+  border: 1px solid var(--ink);
   text-align: center;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
-.buttons {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr 1fr;
-  gap: 0.5rem;
+#tour-action {
+  margin-top: 0.5rem;
+  width: 100%;
 }
+
+.tour-navigation {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.tour-navigation .text-button {
+  margin-left: auto;
+}
+
+/* The tour's own button drops the balls, so the usual ones would only be in the way. */
+.is-touring .actions .buttons {
+  display: none;
+}
+
+.is-touring .lever-hint {
+  display: none;
+}
+
+/* The part of the page a step talks about moves up, right under the note. */
+.is-touring .is-highlighted {
+  order: 2;
+}
+
+/* Phones: the tour's buttons stay at the bottom, so they are always within reach. */
+@media (max-width: 699.98px) {
+  body.is-touring {
+    --actions-height: 11rem;
+  }
+
+  .lever-hint,
+  .is-touring .actions {
+    display: none;
+  }
+
+  .is-touring .stage {
+    height: clamp(19rem, calc(100dvh - var(--actions-height)), 150vw);
+  }
+
+  .tour-controls {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    padding: 0.25rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: var(--line);
+    background: var(--sticky-note);
+  }
+}
+
+.is-highlighted {
+  background: #fffad0;
+}
+
+/* ===== Buttons and sliders ===== */
 
 button {
   min-height: 2.75rem;
-  border: 1px solid #39435f;
-  border-radius: 0.75rem;
-  background: var(--panel);
-  color: var(--text);
+  padding: 0 0.9rem;
+  border: var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
   font: inherit;
-  font-weight: 600;
+  font-size: 0.95rem;
   cursor: pointer;
   touch-action: manipulation; /* tapping quickly must not zoom the page */
 }
 
 .main-button {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #1c1605;
+  background: var(--ink);
+  color: var(--paper);
 }
 
-button:active {
-  transform: translateY(1px);
+.text-button {
+  border-color: transparent;
+  padding-inline: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .tour-button:hover:not(:disabled),
+  .text-button:hover:not(:disabled) {
+    background: none;
+    color: var(--blue);
+  }
 }
 
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
-button:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--curve);
+:is(button, input, summary):focus-visible {
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
-.speed {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  color: var(--quiet-text);
-  font-size: 0.9rem;
+.status {
+  margin-bottom: 0.4rem;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.speed input {
-  flex: 1;
-  min-width: 0;
-  height: 2.75rem;
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 0.4rem;
+}
+
+.buttons button {
+  padding: 0 0.4rem;
+  white-space: nowrap;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  position: relative;
+  margin-top: 0.6rem;
+}
+
+.slider output {
+  font-family: var(--heading-font);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+}
+
+input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 2rem;
   margin: 0;
-  accent-color: var(--accent);
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 1.5px no-repeat;
+  cursor: pointer;
 }
 
-.speed output {
-  width: 1.5rem;
-  color: var(--text);
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--sticky-note);
 }
 
-.legend {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  color: var(--quiet-text);
-  font-size: 0.85rem;
+input[type="range"]::-moz-range-thumb {
+  width: 1.35rem;
+  height: 1.35rem;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--sticky-note);
 }
 
-.legend::before {
-  content: "";
-  width: 1.5rem;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--curve);
+.slider-with-dice,
+.slider-with-clock {
+  padding-left: 3.75rem;
+  background: left 60% / 3rem auto no-repeat;
+}
+
+.slider-with-dice {
+  background-image: url("/art/dice.png");
+}
+
+.slider-with-clock {
+  background-image: url("/art/strawberry-clock.png");
 }
 
 .vr:empty {
@@ -163,53 +486,194 @@ input:focus-visible {
 .vr button {
   position: static !important;
   width: 100% !important;
+  margin-top: 0.75rem;
+  border: var(--line) !important;
+  border-radius: 0 !important;
+  background: var(--ink) !important;
+  color: var(--paper) !important;
+  opacity: 1 !important;
 }
 
-/* Laptops and phones held sideways: controls on the left, board on the right. */
-@media (min-aspect-ratio: 1/1) {
-  body {
-    grid-template: "intro stage" 1fr "controls stage" 1fr / minmax(15rem, 24rem) minmax(0, 85vh);
-    justify-content: center;
-    column-gap: 1.5rem;
-  }
+/* ===== Expected vs. actual ===== */
 
-  .intro {
-    align-self: end;
-    padding: 0.75rem 0 0.5rem calc(1.25rem + env(safe-area-inset-left));
-    text-align: left;
-  }
-
-  .intro h1 {
-    font-size: clamp(1.4rem, 5vh, 2.5rem);
-  }
-
-  .intro p {
-    margin-inline: 0;
-    font-size: clamp(0.9rem, 2.4vh, 1.1rem);
-  }
-
-  .controls {
-    align-self: start;
-    margin: 0;
-    padding: 0.5rem 0 0.75rem calc(1.25rem + env(safe-area-inset-left));
-  }
-
-  .status {
-    text-align: left;
-  }
-
-  .legend {
-    justify-content: flex-start;
-  }
+.curve-switches {
+  margin-top: 0.4rem;
 }
 
-/* Short screens, such as a phone held sideways, have no height to spare. */
-@media (min-aspect-ratio: 1/1) and (max-height: 480px) {
-  body {
-    grid-template-rows: auto 1fr;
-  }
+.curve-switches label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.25rem;
+  cursor: pointer;
+}
 
-  .controls {
-    gap: 0.3rem;
-  }
+.curve-switches input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.dotted-line,
+.solid-line {
+  width: 2rem;
+  border-top: 3px solid var(--ink);
+}
+
+.dotted-line {
+  border-top: 5px dotted var(--blue);
+}
+
+.lever-hint,
+.compare small {
+  color: var(--quiet-ink);
+}
+
+.match {
+  display: flex;
+  margin-top: 0.6rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+}
+
+.match strong {
+  display: block;
+  font-family: var(--heading-font);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.snapshots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.snapshots svg {
+  display: block;
+  width: 100%;
+}
+
+.snapshots rect {
+  fill: var(--ink);
+}
+
+.snapshots circle {
+  fill: var(--blue);
+}
+
+.snapshots path {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.snapshots figcaption {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  min-height: 2.6em;
+}
+
+#grow {
+  width: 100%;
+}
+
+/* ===== The math ===== */
+
+.bin-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.bin-picker p {
+  min-width: 3.5rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.bin-picker button {
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+.formula,
+.math {
+  font-family: var(--math-font);
+}
+
+.formula {
+  font-size: 1.2rem;
+  line-height: 1.75;
+  white-space: nowrap;
+}
+
+.formula b {
+  font-weight: 600;
+}
+
+.formula sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.formula mark {
+  padding: 0 0.3em;
+  background: var(--highlighter);
+  color: inherit;
+}
+
+var {
+  font-family: var(--math-font);
+  font-style: italic;
+  font-weight: 600;
+}
+
+.n {
+  color: var(--red);
+}
+.k {
+  color: var(--blue);
+}
+.p {
+  color: var(--green);
+}
+
+.letters {
+  margin: 0.6rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+summary {
+  min-height: 2.75rem;
+  padding-top: 0.6rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.equation table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.equation :is(th, td) {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--ink);
+  text-align: left;
+  font-weight: 400;
+}
+
+.equation details p {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
 }
