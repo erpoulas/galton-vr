@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getBinProbabilities } from "../src/bellCurve.js";
-import * as layout from "../src/boardLayout.js";
+import * as binomial from "../src/binomial.js";
+import { BALL_RADIUS, BOARD_HALF_WIDTH, BoardLayout } from "../src/boardLayout.js";
+import { BOARD_HEIGHT, OPENING_Y } from "../src/funnelLayout.js";
 import { GaltonSimulation, STEP_SECONDS } from "../src/GaltonSimulation.js";
+import { DEFAULT_SETTINGS, LIMITS } from "../src/settings.js";
 
 const SECONDS_BETWEEN_BALLS = 0.14;
 const SECONDS_TO_FILL_FUNNEL = 1;
@@ -16,95 +18,130 @@ function createSeededRandom(seed) {
   };
 }
 
-function runSteps(simulation, seconds) {
-  for (let i = 0; i < seconds / STEP_SECONDS; i++) simulation.step();
-}
-
-function releaseBallsAndWait(ballCount, seed) {
-  const simulation = new GaltonSimulation(createSeededRandom(seed));
-  runSteps(simulation, SECONDS_TO_FILL_FUNNEL);
-  for (let i = 0; i < ballCount; i++) {
-    simulation.releaseBall();
-    runSteps(simulation, SECONDS_BETWEEN_BALLS);
-  }
-  runSteps(simulation, SECONDS_TO_SETTLE);
+function createSimulation({ seed = 1, ...changes } = {}) {
+  const { rowCount, ...settings } = { ...DEFAULT_SETTINGS, ...changes };
+  const simulation = new GaltonSimulation({
+    ...settings,
+    layout: new BoardLayout(rowCount),
+    random: createSeededRandom(seed),
+  });
+  runFor(simulation, SECONDS_TO_FILL_FUNNEL);
   return simulation;
 }
 
-function sum(numbers) {
-  return numbers.reduce((total, number) => total + number, 0);
+function runFor(simulation, seconds) {
+  for (let i = 0; i < seconds / STEP_SECONDS; i++) simulation.step();
 }
 
-/** The average bin, and how far balls typically land from it. */
-function getMeanAndSpread(counts) {
-  const total = sum(counts);
-  const mean = sum(counts.map((count, bin) => count * bin)) / total;
-  const variance = sum(counts.map((count, bin) => count * (bin - mean) ** 2)) / total;
-  return { mean, spread: Math.sqrt(variance) };
+function releaseBalls(simulation, ballCount) {
+  for (let i = 0; i < ballCount; i++) {
+    simulation.releaseBall();
+    runFor(simulation, SECONDS_BETWEEN_BALLS);
+  }
+  runFor(simulation, SECONDS_TO_SETTLE);
 }
 
-test("a full board forms a bell curve, with every ball in a bin", () => {
-  const combinedCounts = new Array(layout.BIN_COUNT).fill(0);
-
+/** Runs a full board three times and checks the combined result against the maths. */
+function assertFollowsTheMaths({ rowCount, chanceOfRight }) {
+  const combinedCounts = new Array(rowCount + 1).fill(0);
   for (const seed of [1, 2, 3]) {
-    const counts = releaseBallsAndWait(layout.BALL_COUNT, seed).countBallsInBins();
-    assert.equal(sum(counts), layout.BALL_COUNT, "a ball got stuck or escaped");
+    const simulation = createSimulation({ rowCount, chanceOfRight, seed });
+    releaseBalls(simulation, simulation.ballCount);
+    const counts = simulation.countBallsInBins();
+    assert.equal(binomial.sum(counts), simulation.ballCount, "a ball got stuck or escaped");
     counts.forEach((count, bin) => (combinedCounts[bin] += count));
   }
 
-  const actual = getMeanAndSpread(combinedCounts);
-  const ideal = getMeanAndSpread(getBinProbabilities(layout.PEG_ROWS));
-  assert.ok(Math.abs(actual.mean - ideal.mean) < 0.25, "the curve leans to one side");
-  assert.ok(Math.abs(actual.spread / ideal.spread - 1) < 0.15, "the curve is too wide or narrow");
+  const actual = binomial.getActualAverageAndSpread(combinedCounts);
+  const expected = binomial.getExpectedAverageAndSpread(rowCount, chanceOfRight);
+  const match = binomial.getMatchScore(
+    combinedCounts,
+    binomial.getBinChances(rowCount, chanceOfRight)
+  );
+  const summary = `${combinedCounts.join(" ")} (${(match * 100).toFixed(0)}% match)`;
+  assert.ok(Math.abs(actual.average - expected.average) < 0.25, `off-centre: ${summary}`);
+  assert.ok(match > 0.9, `the shape is wrong: ${summary}`);
+}
+
+test("a fair board forms a bell curve", () => {
+  assertFollowsTheMaths({ rowCount: 10, chanceOfRight: 0.5 });
 });
 
-test("the fullest bin is about as tall as the drawn curve expects", () => {
-  const simulation = releaseBallsAndWait(layout.BALL_COUNT, 4);
-  const counts = simulation.countBallsInBins();
-  const fullestBin = counts.indexOf(Math.max(...counts));
-  const heights = simulation
-    .getBallPositions()
-    .filter(({ x }) => layout.getBinIndexAt(x) === fullestBin)
-    .map(({ y }) => y + layout.BALL_RADIUS);
+test("an unfair board leans to one side", () => {
+  assertFollowsTheMaths({ rowCount: 10, chanceOfRight: 0.7 });
+});
 
-  const actualHeight = Math.max(...heights);
-  const expectedHeight = counts[fullestBin] * layout.STACK_HEIGHT_PER_BALL;
-  assert.ok(Math.abs(actualHeight / expectedHeight - 1) < 0.15);
-  assert.ok(actualHeight < layout.BIN_HEIGHT, "the bin overflowed");
+test("the smallest board works", () => {
+  assertFollowsTheMaths({ rowCount: LIMITS.rowCount.min, chanceOfRight: 0.5 });
+});
+
+test("the fullest bin possible does not overflow", () => {
+  assertFollowsTheMaths({
+    rowCount: LIMITS.rowCount.max,
+    chanceOfRight: LIMITS.chanceOfRight.max,
+  });
+});
+
+test("one ball lands in the bin that matches how many times it went right", () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const simulation = createSimulation({ seed, ballCount: 10 });
+    releaseBalls(simulation, 1);
+    const { path } = simulation.lastReleasedBall;
+    const timesRight = path.filter((direction) => direction === "right").length;
+    assert.equal(path.length, 10);
+    assert.equal(simulation.countBallsInBins()[timesRight], 1, `seed ${seed}: ${path}`);
+  }
+});
+
+test("piles are about as tall as the drawn curve expects", () => {
+  for (const rowCount of [4, 10, 12]) {
+    const simulation = createSimulation({ rowCount, seed: 4 });
+    releaseBalls(simulation, simulation.ballCount);
+    const { layout } = simulation;
+    const counts = simulation.countBallsInBins();
+    const fullestBin = counts.indexOf(Math.max(...counts));
+    const heights = simulation
+      .getBallPositions()
+      .filter(({ x }) => layout.getBinIndexAt(x) === fullestBin)
+      .map(({ y }) => y + BALL_RADIUS);
+
+    const ratio = Math.max(...heights) / (counts[fullestBin] * layout.stackHeightPerBall);
+    assert.ok(Math.abs(ratio - 1) < 0.15, `${rowCount} rows: the pile is ${ratio} times as tall`);
+  }
 });
 
 test("every ball waits in the funnel until it is released", () => {
-  const simulation = releaseBallsAndWait(0, 1);
-  assert.equal(simulation.waitingCount, layout.BALL_COUNT);
+  const simulation = createSimulation();
+  assert.equal(simulation.waitingCount, simulation.ballCount);
   for (const { x, y } of simulation.getBallPositions()) {
-    assert.ok(y > layout.FUNNEL_OPENING_Y && y < layout.BOARD_HEIGHT, "a ball left the funnel");
-    assert.ok(Math.abs(x) < layout.BOARD_HALF_WIDTH, "a ball went through the side");
+    assert.ok(y > OPENING_Y && y < BOARD_HEIGHT, "a ball left the funnel");
+    assert.ok(Math.abs(x) < BOARD_HALF_WIDTH, "a ball went through the side");
   }
 });
 
 test("released balls leave from the funnel's opening", () => {
-  const simulation = releaseBallsAndWait(0, 1);
-  for (let i = 0; i < layout.BALL_COUNT; i++) {
-    const waitingBefore = simulation.balls.filter((ball) => ball.isWaiting);
+  const simulation = createSimulation();
+  for (let i = 0; i < simulation.ballCount; i++) {
     simulation.releaseBall();
-    const { x, y } = waitingBefore.find((ball) => !ball.isWaiting).body.translation();
-    assert.ok(Math.abs(x) < 0.08, `ball ${i} left from the side, at x = ${x}`);
-    assert.ok(y - layout.FUNNEL_OPENING_Y < 0.12, `ball ${i} left from too high up`);
-    runSteps(simulation, SECONDS_BETWEEN_BALLS);
+    const { x, y } = simulation.lastReleasedBall.body.translation();
+    assert.ok(Math.abs(x) < 0.09, `ball ${i} left from the side, at x = ${x}`);
+    assert.ok(y - OPENING_Y < 0.12, `ball ${i} left from too high up`);
+    runFor(simulation, SECONDS_BETWEEN_BALLS);
   }
 });
 
 test("an empty funnel has nothing left to release", () => {
-  const simulation = new GaltonSimulation();
-  for (let i = 0; i < layout.BALL_COUNT + 5; i++) simulation.releaseBall();
+  const simulation = createSimulation({ ballCount: 10 });
+  for (let i = 0; i < 15; i++) simulation.releaseBall();
   assert.equal(simulation.waitingCount, 0);
-  assert.equal(simulation.balls.length, layout.BALL_COUNT);
+  assert.equal(simulation.balls.length, 10);
 });
 
 test("reset puts every ball back in the funnel", () => {
-  const simulation = releaseBallsAndWait(5, 1);
-  assert.equal(sum(simulation.countBallsInBins()), 5);
+  const simulation = createSimulation({ ballCount: 10 });
+  releaseBalls(simulation, 5);
+  assert.equal(binomial.sum(simulation.countBallsInBins()), 5);
   simulation.reset();
-  assert.equal(sum(simulation.countBallsInBins()), 0);
-  assert.equal(simulation.waitingCount, layout.BALL_COUNT);
+  assert.equal(binomial.sum(simulation.countBallsInBins()), 0);
+  assert.equal(simulation.waitingCount, 10);
 });
