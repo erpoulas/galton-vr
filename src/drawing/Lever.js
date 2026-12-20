@@ -1,21 +1,34 @@
 import * as THREE from "three";
 import { BOARD_HALF_WIDTH, WALL_THICKNESS } from "../boardLayout.js";
 import { COLORS } from "./colors.js";
+import { createHitArea } from "./shapes.js";
 
 const ARM_LENGTH = 0.5;
-const PIVOT_HEIGHT = 0.75; // about waist height in VR, so it is easy to reach
+const PIVOT_HEIGHT = 0.75;
 const PULLED_ANGLE = 1.9; // radians, down and towards the person
 const SECONDS_TO_MOVE = 0.12;
 
 /** The arm on the side of the board, like the one on a gumball or slot machine. */
 export class Lever {
-  constructor() {
+  /** `onMoved` gets true when the lever is pulled, and false when it is let go. */
+  constructor({ onMoved }) {
+    this.onMoved = onMoved;
     this.isPulled = false;
     this.arm = createArm();
-    this.hitArea = createHitArea();
+    this.hitArea = createHitArea(0.42, ARM_LENGTH * 2 + 0.3, 0.3);
     this.group = new THREE.Group();
     this.group.add(createMount(), this.arm, this.hitArea);
     this.group.position.set(BOARD_HALF_WIDTH + WALL_THICKNESS + 0.07, PIVOT_HEIGHT, 0);
+  }
+
+  press() {
+    this.isPulled = true;
+    this.onMoved(true);
+  }
+
+  release() {
+    this.isPulled = false;
+    this.onMoved(false);
   }
 
   /** Swing the arm a little closer to where it should be. Call this every frame. */
@@ -51,13 +64,4 @@ function createMount() {
   );
   mount.rotation.z = Math.PI / 2;
   return mount;
-}
-
-/** An invisible box around the lever, so it is easy to press with a finger. */
-function createHitArea() {
-  const box = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, ARM_LENGTH * 2 + 0.3, 0.3),
-    new THREE.MeshBasicMaterial({ visible: false })
-  );
-  return box;
 }

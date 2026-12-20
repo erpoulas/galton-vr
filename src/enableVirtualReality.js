@@ -6,7 +6,7 @@ const CONTROLLER_COUNT = 2; // left hand and right hand
 const POINTER_LENGTH = 3; // metres
 
 /** Adds an "Enter VR" button, but only on devices that can actually show VR. */
-export async function enableVirtualReality({ stage, buttonContainer, boardInput }) {
+export async function enableVirtualReality({ stage, buttonContainer, touchInput }) {
   const isSupported = await navigator.xr?.isSessionSupported("immersive-vr").catch(() => false);
   if (!isSupported) return;
 
@@ -16,7 +16,7 @@ export async function enableVirtualReality({ stage, buttonContainer, boardInput 
   for (let hand = 0; hand < CONTROLLER_COUNT; hand++) {
     const controller = stage.renderer.xr.getController(hand);
     controller.add(createPointer());
-    boardInput.addController(controller);
+    touchInput.addHand(controller);
     stage.scene.add(controller);
   }
 }
