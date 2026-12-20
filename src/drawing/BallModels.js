@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { BALL_RADIUS, MAX_BALLS } from "../boardLayout.js";
+import { BALL_RADIUS, BALL_COUNT } from "../boardLayout.js";
 import { COLORS } from "./colors.js";
 
 /** Draws every ball at once. All of them share one shape, so a full board stays smooth. */
@@ -8,7 +8,7 @@ export class BallModels {
     const shape = new THREE.SphereGeometry(BALL_RADIUS, 20, 14);
     const material = new THREE.MeshStandardMaterial({ color: COLORS.ball, roughness: 0.3 });
 
-    this.mesh = new THREE.InstancedMesh(shape, material, MAX_BALLS);
+    this.mesh = new THREE.InstancedMesh(shape, material, BALL_COUNT);
     this.mesh.count = 0;
     this.mesh.castShadow = true;
     this.mesh.receiveShadow = true;

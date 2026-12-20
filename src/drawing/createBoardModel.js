@@ -5,9 +5,6 @@ import { COLORS } from "./colors.js";
 export const BASE_HEIGHT = 0.3; // the wooden base that holds the bin counts
 const BACKBOARD_THICKNESS = 0.04;
 const FRAME_DEPTH = layout.BOARD_DEPTH + BACKBOARD_THICKNESS;
-const FUNNEL_HALF_WIDTH = 0.34;
-const FUNNEL_THROAT_HALF_WIDTH = 0.06;
-const FUNNEL_HEIGHT = 0.2;
 
 const materials = {
   backboard: new THREE.MeshStandardMaterial({ color: COLORS.backboard, roughness: 0.9 }),
@@ -76,21 +73,17 @@ function createPegs() {
   return enableShadows(pegs);
 }
 
-/** Two slanted planks that show where the balls come from. */
 function createFunnel() {
-  const plankWidth = FUNNEL_HALF_WIDTH - FUNNEL_THROAT_HALF_WIDTH;
-  const plankLength = Math.hypot(plankWidth, FUNNEL_HEIGHT);
-  const plankAngle = Math.atan2(FUNNEL_HEIGHT, plankWidth);
-
-  return [-1, 1].map((side) => {
-    const plank = createBox(plankLength, 0.03, layout.BOARD_DEPTH, materials.frame);
-    plank.position.set(
-      side * (FUNNEL_THROAT_HALF_WIDTH + plankWidth / 2),
-      layout.DROP_Y + FUNNEL_HEIGHT / 2,
-      0
+  return layout.getFunnelWalls().map(({ x, y, length, angle }) => {
+    const wall = createBox(
+      length,
+      layout.FUNNEL_WALL_THICKNESS,
+      layout.BOARD_DEPTH,
+      materials.frame
     );
-    plank.rotation.z = side * plankAngle;
-    return plank;
+    wall.position.set(x, y, 0);
+    wall.rotation.z = angle;
+    return wall;
   });
 }
 

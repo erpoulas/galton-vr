@@ -22,13 +22,13 @@ export class Controls {
     return Number(this.speedSlider.value);
   }
 
-  showProgress({ landedCount, maxBalls, canDropMore }) {
+  showProgress({ landedCount, ballCount, canDropMore }) {
     for (const button of this.dropButtons) button.disabled = !canDropMore;
 
-    const isFinished = landedCount === maxBalls;
+    const isFinished = landedCount === ballCount;
     const message = isFinished
-      ? `All ${maxBalls} balls landed. Reset to go again.`
-      : `${landedCount} of ${maxBalls} balls landed`;
+      ? `All ${ballCount} balls landed. Reset to go again.`
+      : `${landedCount} of ${ballCount} balls landed`;
     if (this.status.textContent !== message) this.status.textContent = message;
   }
 

@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { BallQueue } from "./BallQueue.js";
 import { getExpectedCounts } from "./bellCurve.js";
-import { MAX_BALLS, PEG_ROWS } from "./boardLayout.js";
+import { BALL_COUNT, PEG_ROWS } from "./boardLayout.js";
 import { Controls } from "./Controls.js";
 import { BallModels } from "./drawing/BallModels.js";
 import { BellCurveLine } from "./drawing/BellCurveLine.js";
@@ -13,7 +13,7 @@ import { enableVirtualReality } from "./enableVirtualReality.js";
 import { GaltonSimulation, STEP_SECONDS } from "./GaltonSimulation.js";
 import "./style.css";
 
-const SECONDS_BETWEEN_BALLS = 0.12;
+const SECONDS_BETWEEN_BALLS = 0.14;
 const BALLS_DROPPED_AT_START = 30;
 const LONGEST_FRAME_SECONDS = 0.05; // after a pause, carry on instead of racing to catch up
 const BOARD_DISTANCE_IN_VR = 2.2; // metres in front of the person wearing the headset
@@ -45,12 +45,13 @@ stage.startDrawing((secondsPassed) => {
   showResults();
 });
 
-function getFreeSpace() {
-  return MAX_BALLS - simulation.balls.length - queue.waitingCount;
+/** Balls in the funnel that nobody has asked for yet. */
+function getAvailableBalls() {
+  return simulation.waitingCount - queue.waitingCount;
 }
 
 function requestBalls(ballCount) {
-  queue.add(Math.min(ballCount, getFreeSpace()));
+  queue.add(Math.min(ballCount, getAvailableBalls()));
 }
 
 function resetBoard() {
@@ -62,7 +63,7 @@ function resetBoard() {
 function advanceSimulation(seconds) {
   unsimulatedSeconds += seconds;
   while (unsimulatedSeconds >= STEP_SECONDS) {
-    if (queue.releaseIfReady(STEP_SECONDS)) simulation.dropBall();
+    if (queue.releaseIfReady(STEP_SECONDS)) simulation.releaseBall();
     simulation.step();
     unsimulatedSeconds -= STEP_SECONDS;
   }
@@ -71,7 +72,7 @@ function advanceSimulation(seconds) {
 function showResults() {
   const counts = simulation.countBallsInBins();
   const landedCount = counts.reduce((total, count) => total + count, 0);
-  controls.showProgress({ landedCount, maxBalls: MAX_BALLS, canDropMore: getFreeSpace() > 0 });
+  controls.showProgress({ landedCount, ballCount: BALL_COUNT, canDropMore: getAvailableBalls() > 0 });
 
   if (landedCount === shownLandedCount) return;
   shownLandedCount = landedCount;
